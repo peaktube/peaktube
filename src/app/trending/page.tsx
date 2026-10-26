@@ -20,7 +20,7 @@ export default async function Trending({ searchParams }: { searchParams: Promise
   const topic = topics.find((t) => t.slug === params.topic)?.slug;
 
   const supabase = await createClient();
-  const videos = await getFeed(supabase, { sort: sort === "new" ? "day" : sort, topic, personal: scope === "mine", limit: 50 });
+  const videos = await getFeed(supabase, { sort: sort === "new" ? "day" : sort, topic, personal: scope === "mine", limit: 100 });
 
   return (
     <div className="flex flex-col gap-6">

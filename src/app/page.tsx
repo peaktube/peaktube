@@ -13,11 +13,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   let sort = parseSort(params.sort, "week");
   const length = parseLength(params.length);
   const supabase = await createClient();
-  let videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 48 });
+  let videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 100 });
   // Nothing voted on this week yet: show the newest instead of an empty Hot tab.
   if (!videos.length && !params.sort) {
     sort = "new";
-    videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 48 });
+    videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 100 });
   }
 
   return (
