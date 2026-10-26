@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             </Link>
             <nav className="hidden flex-1 gap-1 overflow-x-auto text-sm sm:flex">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="shrink-0 rounded-md px-2.5 py-1.5 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white">
+                <Link key={n.href} href={n.href} prefetch className="shrink-0 rounded-md px-2.5 py-1.5 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white">
                   {n.label}
                 </Link>
               ))}
