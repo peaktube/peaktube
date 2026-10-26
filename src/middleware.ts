@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  // Signed-out visitors have no session to refresh.
+  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return NextResponse.next({ request });
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -17,8 +19,8 @@ export async function middleware(request: NextRequest) {
       },
     },
   );
-  // Refreshes the session cookie if needed.
-  await supabase.auth.getUser();
+  // Verifies the token locally against the project's signing keys; only calls Supabase to refresh it.
+  await supabase.auth.getClaims();
   return response;
 }
 

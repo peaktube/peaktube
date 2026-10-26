@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { createClient as createAnonClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "./supabase/server";
 import type { FeedSort, LengthFilter, Taxon, UserStats, Video } from "./types";
@@ -12,26 +14,36 @@ export type VideoRow = Video & {
   curator: { username: string | null } | null;
 };
 
-export const getTaxonomy = cache(async () => {
-  const supabase = await createClient();
-  const [topics, formats] = await Promise.all([
-    supabase.from("topics").select("slug, name").order("sort"),
-    supabase.from("formats").select("slug, name").order("sort"),
-  ]);
-  return { topics: (topics.data ?? []) as Taxon[], formats: (formats.data ?? []) as Taxon[] };
-});
+// Topics and formats rarely change, so they're cached across requests for an hour.
+export const getTaxonomy = cache(
+  unstable_cache(
+    async () => {
+      const supabase = createAnonClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+        auth: { persistSession: false },
+      });
+      const [topics, formats] = await Promise.all([
+        supabase.from("topics").select("slug, name").order("sort"),
+        supabase.from("formats").select("slug, name").order("sort"),
+      ]);
+      if (topics.error || formats.error) throw topics.error ?? formats.error;
+      return { topics: topics.data as Taxon[], formats: formats.data as Taxon[] };
+    },
+    ["taxonomy"],
+    { revalidate: 3600, tags: ["taxonomy"] },
+  ),
+);
 
 export const getViewer = cache(async () => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return null;
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, username, onboarded")
-    .eq("id", data.user.id)
-    .single();
+  // Checked locally against the signing keys instead of a round trip to Supabase Auth.
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims.sub;
+  if (!userId) return null;
+  const [{ data: profile }, { data: isAdmin }] = await Promise.all([
+    supabase.from("profiles").select("id, username, onboarded").eq("id", userId).single(),
+    supabase.rpc("is_admin"),
+  ]);
   if (!profile) return null;
-  const { data: isAdmin } = await supabase.rpc("is_admin");
   return { ...profile, isAdmin: !!isAdmin } as { id: string; username: string | null; onboarded: boolean; isAdmin: boolean };
 });
 

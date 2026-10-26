@@ -178,5 +178,11 @@
     "topic": "film",
     "format": "explainer",
     "reason": "Every kind of fictional time travel, sorted and explained."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=26P1KyvrmjI",
+    "topic": "math",
+    "format": "explainer",
+    "reason": "Mark Rober runs the stats on classic board games like Monopoly to find how to actually win."
   }
 ]
