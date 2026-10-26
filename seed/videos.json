@@ -184,5 +184,47 @@
     "topic": "math",
     "format": "explainer",
     "reason": "Mark Rober runs the stats on classic board games like Monopoly to find how to actually win."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=6trHOkbgMzI",
+    "topic": "business",
+    "format": "documentary",
+    "reason": "Drinking is falling off a cliff, yet one weird little canned cocktail keeps winning. Here's how."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=0mMWQRRUcjY",
+    "topic": "business",
+    "format": "video-essay",
+    "reason": "Why Netflix keeps pushing its own movies, and what that means for what you end up watching."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=rBDO2WBpQXw",
+    "topic": "internet-culture",
+    "format": "documentary",
+    "reason": "The 2011 story of 4chan's Anonymous at its peak, and the FBI closing in."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=HosVUDgrnY8",
+    "topic": "psychology",
+    "format": "video-essay",
+    "reason": "A sourced, sobering look at why American kids are falling behind."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=jSRKjh8jHqg",
+    "topic": "religion",
+    "format": "video-essay",
+    "reason": "Why young women are turning to witchcraft while young men head back to church."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=Uojiqmis_Oo",
+    "topic": "true-crime",
+    "format": "documentary",
+    "reason": "He took a job inside a troubled teen facility for a month to see what really goes on."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=-Gnrp_caPvo",
+    "topic": "internet-culture",
+    "format": "video-essay",
+    "reason": "fern on why the YouTube videos that actually teach you something are disappearing."
   }
 ]
