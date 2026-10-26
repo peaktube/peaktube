@@ -1,103 +1,70 @@
-import Image from "next/image";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getFeed, getViewer, parseLength, parseSort } from "@/lib/queries";
+import { VideoGrid } from "@/components/VideoCard";
+import { LENGTH_OPTIONS, Tabs } from "@/components/Tabs";
 
-export default function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const params = await searchParams;
+  const viewer = await getViewer();
+  if (viewer && !viewer.onboarded) redirect("/onboarding");
+
+  let sort = parseSort(params.sort, "week");
+  const length = parseLength(params.length);
+  const supabase = await createClient();
+  let videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 48 });
+  // Nothing voted on this week yet: show the newest instead of an empty Hot tab.
+  if (!videos.length && !params.sort) {
+    sort = "new";
+    videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 48 });
+  }
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="flex flex-col gap-6">
+      {!viewer && (
+        <section className="flex flex-col-reverse items-center gap-6 rounded-2xl bg-gradient-to-br from-sky-50 to-white p-5 sm:flex-row sm:p-8 dark:from-sky-950/40 dark:to-zinc-900">
+          <div className="flex-1">
+            <h1 className="text-2xl font-black tracking-tight sm:text-4xl">Only the best of YouTube.</h1>
+            <p className="mt-2 max-w-2xl text-zinc-700 dark:text-zinc-300">
+              Peak Tube is a community-curated list of great videos. People submit what they loved, others watch and vote,
+              and only the winners get in. Every video plays in YouTube’s own player, so creators keep their views.
+            </p>
+            <Link href="/login" className="mt-4 inline-block rounded-full bg-zinc-900 px-5 py-2 font-medium text-white dark:bg-white dark:text-zinc-900">
+              Join and pick your topics
+            </Link>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.webp" alt="Peak Tube" width={900} height={503} className="w-full max-w-[260px] rounded-xl sm:max-w-sm mix-blend-multiply dark:bg-white dark:mix-blend-normal" />
+        </section>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold">{viewer ? "Your feed" : sort === "week" ? "Peak this week" : "Fresh picks"}</h2>
+        <div className="flex min-w-0 max-w-full flex-wrap gap-2 sm:gap-3">
+          <Tabs
+            basePath="/"
+            param="sort"
+            current={sort}
+            params={params}
+            options={[
+              { value: "week", label: "Hot" },
+              { value: "new", label: "New" },
+              { value: "top", label: "Top" },
+            ]}
+          />
+          <Tabs basePath="/" param="length" current={length} params={params} options={LENGTH_OPTIONS} />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+      <VideoGrid
+        videos={videos}
+        empty={
+          sort === "week" ? (
+            <>No votes this week yet in your topics. Try <Link className="underline" href="/?sort=top">Top</Link> or <Link className="underline" href="/vote">help vote</Link>.</>
+          ) : (
+            "No videos match yet."
+          )
+        }
+      />
     </div>
   );
 }

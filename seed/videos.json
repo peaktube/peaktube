@@ -1,0 +1,182 @@
+[
+  {
+    "url": "https://www.youtube.com/watch?v=zQGOcOUBi6s",
+    "topic": "science",
+    "format": "explainer",
+    "reason": "The clearest picture of what your body does every time you get a cut."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=uxPdPpi5W4o",
+    "topic": "science",
+    "format": "explainer",
+    "reason": "A weird photo turns into a lesson on evaporation, sunlight and geometry."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=4Wrc4fHSCpw",
+    "topic": "space",
+    "format": "explainer",
+    "reason": "How we actually track the rocks that could hit Earth, and how worried to be."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+    "topic": "math",
+    "format": "explainer",
+    "reason": "The best first hour on neural networks. No hype, just the math made visible."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=r6sGWTCMz2k",
+    "topic": "math",
+    "format": "explainer",
+    "reason": "Drawing with spinning circles makes Fourier series finally click."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=wBU9N35ZHIw",
+    "topic": "math",
+    "format": "explainer",
+    "reason": "Five minutes, one cake, and a surprisingly clever idea."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=w-I6XTVZXww",
+    "topic": "math",
+    "format": "explainer",
+    "reason": "The famous -1/12 video. Watch it, then argue about it."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=kxLoycj4pJY",
+    "topic": "science",
+    "format": "explainer",
+    "reason": "Slow motion shows what a tattoo needle actually does to skin."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=MFzDaBzBlL0",
+    "topic": "science",
+    "format": "explainer",
+    "reason": "He spent 8 months relearning to ride a bike. What that says about your brain."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=c8W-auqg024",
+    "topic": "science",
+    "format": "build-diy",
+    "reason": "A silly stunt done properly, with real engineering and a great payoff."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=DMKcO-T5Y4o",
+    "topic": "science",
+    "format": "explainer",
+    "reason": "Riding a giant centrifuge to explain the physics of jerk."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=iHzzSao6ypE",
+    "topic": "tech",
+    "format": "explainer",
+    "reason": "Why traffic jams happen and how self-driving cars could end them."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=oAHbLRjF0vo",
+    "topic": "economics",
+    "format": "explainer",
+    "reason": "Every way to board a plane, tested. The winner will annoy you."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=c0pS3Zx7Fc8",
+    "topic": "engineering",
+    "format": "explainer",
+    "reason": "How you run a floating city of 5,000 people."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=GiBF6v5UAAE",
+    "topic": "economics",
+    "format": "explainer",
+    "reason": "Maps explain more about China than most news coverage does."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=bY1E2IkvQ3k",
+    "topic": "engineering",
+    "format": "explainer",
+    "reason": "Water underground quietly decides whether dams and buildings survive."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=e-DVIQPqS8E",
+    "topic": "engineering",
+    "format": "explainer",
+    "reason": "Sinkholes explained with a model you can watch collapse."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=myO8fxhDRW0",
+    "topic": "engineering",
+    "format": "build-diy",
+    "reason": "A basketball hoop that moves so you can't miss. The build is the fun part."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=vsTTXYxydOE",
+    "topic": "engineering",
+    "format": "build-diy",
+    "reason": "A robotic pool cue that aims itself, then gets tested on strangers."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=I2O7blSSzpI",
+    "topic": "history",
+    "format": "documentary",
+    "reason": "The internet's strangest puzzle, told like a thriller."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=kd2KEHvK-q8",
+    "topic": "history",
+    "format": "documentary",
+    "reason": "Careful and gripping. The best overview of what we know about MH370."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=ma1rD2OP85c",
+    "topic": "film",
+    "format": "video-essay",
+    "reason": "One montage from Parasite, broken down shot by shot."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=BQLEW1c-69c",
+    "topic": "gaming",
+    "format": "documentary",
+    "reason": "The full story of making Half-Life, from the people who made it."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=G_TcAxAKCAI",
+    "topic": "gaming",
+    "format": "documentary",
+    "reason": "Fans spent 16 years remaking Half-Life. A great story about obsession."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=5Wq0yv73NpY",
+    "topic": "economics",
+    "format": "video-essay",
+    "reason": "How a country ends up printing $100 trillion notes."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=Fg7jIjmLyWs",
+    "topic": "economics",
+    "format": "video-essay",
+    "reason": "The math of the one-child policy and why it couldn't last."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=_-mBeYC2KGc",
+    "topic": "tech",
+    "format": "explainer",
+    "reason": "You'll never buy a single-hose portable AC again."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=jHP942Livy0",
+    "topic": "tech",
+    "format": "explainer",
+    "reason": "Changes how you load the dishwasher. Oddly gripping for 28 minutes."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=jSMZoLjB9JE",
+    "topic": "science",
+    "format": "explainer",
+    "reason": "What happens if you pass a portal through itself? A fun physics puzzle."
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=d3zTfXvYZ9s",
+    "topic": "film",
+    "format": "explainer",
+    "reason": "Every kind of fictional time travel, sorted and explained."
+  }
+]
