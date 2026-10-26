@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Peak Tube",
   description: "The best videos on YouTube, picked and voted on by the community.",
-  // Absolute base for share images; switch to the custom domain once it is connected.
-  metadataBase: new URL("https://peaktube.claude-bots-relay.workers.dev"),
+  // Absolute base for share images: the free pages.dev address that forwards to the Worker.
+  metadataBase: new URL("https://peaktube.pages.dev"),
   openGraph: { images: "/og.jpg" },
   manifest: "/manifest.webmanifest",
   icons: { apple: "/apple-touch-icon.png" },
