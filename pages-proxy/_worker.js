@@ -1,5 +1,5 @@
-// Serves peaktube.pages.dev (free, no domain needed) by forwarding every request to the Worker.
-const ORIGIN = "https://peaktube.claude-bots-relay.workers.dev";
+// Serves peaktube.pages.dev (free, no domain needed) by forwarding every request to the app on Vercel.
+const ORIGIN = "https://peaktube-eta.vercel.app";
 
 export default {
   async fetch(request) {
