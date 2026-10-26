@@ -43,3 +43,6 @@ next-env.d.ts
 /dist/
 .vinext/
 .cloudflare/
+
+# /brag launch video output
+/brag-output*/
