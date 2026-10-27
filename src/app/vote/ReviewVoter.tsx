@@ -84,7 +84,12 @@ export function ReviewVoter({
         ) : (
           <>
             <VoteButtons value={0} disabled={!watch.eligible} onVote={vote} />
-            <button onClick={skip} className="text-sm text-zinc-500 hover:underline">Skip</button>
+            <button
+              onClick={skip}
+              className="flex items-center gap-2 rounded-full border border-zinc-300 px-4 py-2 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            >
+              ↻ Show another
+            </button>
           </>
         )}
       </div>
