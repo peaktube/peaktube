@@ -4,7 +4,7 @@ export const metadata = { title: "Share to Peak Tube from your iPhone" };
 
 // The ready-made shortcut, signed for anyone to install (built and signed with
 // macOS `shortcuts sign --mode anyone`). Swap in an iCloud link here if you make one.
-const SHORTCUT_URL = "/Peak%20Tube.shortcut";
+const SHORTCUT_URL = "/PeakTube.shortcut";
 
 const step = "flex gap-3";
 const num =
