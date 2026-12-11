@@ -73,7 +73,10 @@ export async function savePreferences(_prev: PrefsState, form: FormData): Promis
   await supabase.from("user_formats").insert(formats.map((format_slug) => ({ user_id: userId, format_slug })));
 
   revalidatePath("/", "layout");
-  if (form.get("from") === "onboarding") redirect("/");
+  if (form.get("from") === "onboarding") {
+    const next = String(form.get("next") ?? "");
+    redirect(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/");
+  }
   return { saved: true };
 }
 

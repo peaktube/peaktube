@@ -1,17 +1,58 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { getTaxonomy, getViewer, VIDEO_SELECT, type VideoRow } from "@/lib/queries";
+import { getFeed, getForYou, getTaxonomy, getViewer, VIDEO_SELECT, type VideoRow } from "@/lib/queries";
+import { formatDuration } from "@/lib/format";
+import { ShareButton } from "@/components/ShareButton";
 import { pct, requiredWatchSeconds, timeAgo } from "@/lib/format";
 import type { Review } from "@/lib/types";
 import { ApprovedVideo } from "@/components/VideoActions";
 import { Player } from "@/components/Player";
 
-export default async function VideoPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+const getVideo = cache(async (id: string) => {
   const supabase = await createClient();
   const { data } = await supabase.from("videos").select(VIDEO_SELECT).eq("id", id).maybeSingle();
-  const video = data as unknown as VideoRow | null;
+  return data as unknown as VideoRow | null;
+});
+
+// Link previews in chats and social apps: the thumbnail, title and why it's peak.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const video = await getVideo((await params).id);
+  if (!video?.status) return {};
+  const description = video.reason ? `“${video.reason}”${video.curator?.username ? ` (spotted by @${video.curator.username})` : ""}` : `${video.channel?.title ?? ""} on Peak Tube`;
+  const image = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+  return {
+    title: `${video.title} · Peak Tube`,
+    description,
+    openGraph: { title: video.title, description, images: [{ url: image, width: 480, height: 360 }], type: "video.other" },
+    twitter: { card: "summary_large_image", title: video.title, description, images: [image] },
+  };
+}
+
+// What to watch after this one: your ranked feed, same topic first.
+async function getUpNext(video: VideoRow, signedIn: boolean) {
+  const supabase = await createClient();
+  const pool = signedIn
+    ? await getForYou(supabase, { limit: 30 })
+    : await getFeed(supabase, { sort: "top", limit: 30 });
+  const others = pool.filter((v) => v.id !== video.id);
+  const sameTopic = others.filter((v) => v.topic_slug === video.topic_slug).slice(0, 3);
+  return [...sameTopic, ...others.filter((v) => !sameTopic.includes(v))].slice(0, 8);
+}
+
+export default async function VideoPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ t?: string }>;
+}) {
+  const { id } = await params;
+  const start = Math.max(0, Number((await searchParams).t) || 0);
+  const supabase = await createClient();
+  const video = await getVideo(id);
   if (!video || !video.status) notFound();
 
   const viewer = await getViewer();
@@ -19,7 +60,8 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
   const topic = topics.find((t) => t.slug === video.topic_slug) ?? null;
   const format = formats.find((f) => f.slug === video.format_slug) ?? null;
 
-  const [{ data: review }, myVote, watch, later, minVotes] = await Promise.all([
+  const [upNext, { data: review }, myVote, watch, later, minVotes] = await Promise.all([
+    video.status === "approved" ? getUpNext(video, !!viewer) : Promise.resolve([] as VideoRow[]),
     supabase.from("reviews").select("*").eq("video_id", id).eq("status", "pending").maybeSingle(),
     viewer ? supabase.rpc("my_vote", { p_video_id: id }) : Promise.resolve({ data: 0 }),
     viewer
@@ -48,6 +90,8 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
               eligible: watch.data?.eligible ?? false,
             }}
             initialWatchLater={!!later.data}
+            start={start}
+            next={upNext[0] && { id: upNext[0].id, title: upNext[0].title }}
           />
         ) : (
           <Player videoId={video.id} track={false} />
@@ -92,9 +136,30 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
             <p className="mt-1 text-zinc-500">Voters didn’t pick this one. It can be resubmitted 90 days after rejection.</p>
           </div>
         )}
-        <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer" className="text-sm text-zinc-500 hover:underline">
-          Open on YouTube ↗
-        </a>
+        <div className="flex items-center gap-4">
+          <ShareButton path={`/v/${video.id}`} title={video.title} />
+          <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer" className="text-sm text-zinc-500 hover:underline">
+            Open on YouTube ↗
+          </a>
+        </div>
+        {upNext.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className="font-semibold">Up next</h2>
+            {upNext.map((v) => (
+              <Link key={v.id} href={`/v/${v.id}`} className="group flex gap-3">
+                <div className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {v.thumbnail_url && <img src={v.thumbnail_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                  <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1 text-[11px] font-medium text-white">{formatDuration(v.duration_seconds)}</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="line-clamp-2 text-sm font-semibold leading-snug group-hover:underline">{v.title}</p>
+                  <p className="truncate text-xs text-zinc-500">{v.channel?.title}</p>
+                </div>
+              </Link>
+            ))}
+          </section>
+        )}
       </aside>
     </div>
   );

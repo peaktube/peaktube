@@ -55,14 +55,21 @@ export function Player({
   videoId,
   track,
   onWatch,
+  onEnded,
+  start,
 }: {
+  start?: number;
   videoId: string;
   track: boolean;
   onWatch?: (s: WatchState) => void;
+  onEnded?: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const onWatchRef = useRef(onWatch);
   onWatchRef.current = onWatch;
+  const startRef = useRef(start); // only used when the player is created
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
 
   useEffect(() => {
     let player: YTPlayer | null = null;
@@ -113,9 +120,10 @@ export function Player({
         videoId,
         width: "100%",
         height: "100%",
-        playerVars: { rel: 0, playsinline: 1 },
+        playerVars: { rel: 0, playsinline: 1, ...(startRef.current ? { start: Math.floor(startRef.current) } : {}) },
         events: {
           onStateChange: (e) => {
+            if (e.data === 0) onEndedRef.current?.(); // ended
             if (!track) return;
             if (e.data === window.YT!.PlayerState.PLAYING) {
               if (!started) {

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Geist } from "next/font/google";
 import { getViewer } from "@/lib/queries";
+import { createClient } from "@/lib/supabase/server";
 import { BottomTabs, MenuButton } from "@/components/MobileNav";
 import { signOut } from "./actions";
 import "./globals.css";
@@ -30,6 +31,13 @@ export const viewport: Viewport = {
   ],
 };
 
+const iconBtn = "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800";
+const svg = (d: string) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+    <path d={d} />
+  </svg>
+);
+
 const menuItem = "rounded-lg px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-zinc-800";
 
 const NAV = [
@@ -43,6 +51,12 @@ const NAV = [
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const viewer = await getViewer();
+  let unread = 0;
+  if (viewer) {
+    const supabase = await createClient();
+    const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", viewer.id).is("read_at", null);
+    unread = count ?? 0;
+  }
   return (
     <html lang="en">
       <body className={`${geist.variable} antialiased`}>
@@ -61,6 +75,21 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               ))}
             </nav>
             <div className="flex-1 sm:hidden" />
+            <div className="-mx-1 flex shrink-0 items-center">
+              <Link href="/search" aria-label="Search" className={iconBtn}>
+                {svg("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.35-4.35")}
+              </Link>
+              {viewer && (
+                <Link href="/notifications" aria-label={unread ? `${unread} new notifications` : "Notifications"} className={iconBtn}>
+                  {svg("M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0")}
+                  {unread > 0 && (
+                    <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
+                  )}
+                </Link>
+              )}
+            </div>
             {viewer ? (
               <>
                 <div className="hidden shrink-0 items-center gap-3 text-sm lg:flex">

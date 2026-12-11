@@ -99,6 +99,21 @@ export async function getWatchedIds(supabase: SupabaseClient, userId: string, vi
   );
 }
 
+// Started but not finished, most recent first, with where to pick up.
+export async function getContinueWatching(supabase: SupabaseClient, userId: string) {
+  const { data } = await supabase
+    .from("watch_progress")
+    .select(`watched_seconds, last_heartbeat_at, video:videos(${VIDEO_SELECT})`)
+    .eq("user_id", userId)
+    .gte("watched_seconds", 30)
+    .order("last_heartbeat_at", { ascending: false })
+    .limit(20);
+  return ((data ?? []) as unknown as { watched_seconds: number; video: VideoRow | null }[])
+    .filter((r) => r.video?.status === "approved" && r.watched_seconds < r.video.duration_seconds * 0.85)
+    .slice(0, 8)
+    .map((r) => ({ video: r.video!, seconds: Number(r.watched_seconds) }));
+}
+
 export async function getStats(supabase: SupabaseClient, userId: string) {
   const { data } = await supabase.rpc("user_stats", { uid: userId }).single();
   return data as UserStats;

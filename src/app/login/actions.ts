@@ -43,7 +43,14 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   const supabase = await createClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
   if (signInError) return { error: signInError.message };
-  redirect("/onboarding");
+  const next = safeNext(form.get("next"));
+  redirect(next === "/" ? "/onboarding" : `/onboarding?next=${encodeURIComponent(next)}`);
+}
+
+// Only same-site paths, so the login page can't be used to bounce people elsewhere.
+function safeNext(next: FormDataEntryValue | null) {
+  const path = String(next ?? "");
+  return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\") ? path : "/";
 }
 
 export async function signIn(_prev: AuthState, form: FormData): Promise<AuthState> {
@@ -55,7 +62,7 @@ export async function signIn(_prev: AuthState, form: FormData): Promise<AuthStat
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return wrong;
-  redirect("/");
+  redirect(safeNext(form.get("next")));
 }
 
 // For accounts made with the old email link, which have no password yet.

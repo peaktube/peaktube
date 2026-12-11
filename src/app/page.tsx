@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getFeed, getForYou, getViewer, getWatchedIds, parseLength, parseSort } from "@/lib/queries";
+import { getContinueWatching, getFeed, getForYou, getViewer, getWatchedIds, parseLength, parseSort } from "@/lib/queries";
+import { formatDuration } from "@/lib/format";
 import { VideoGrid } from "@/components/VideoCard";
 import { ImpressionTracker } from "@/components/ImpressionTracker";
 import { LENGTH_OPTIONS, Tabs } from "@/components/Tabs";
@@ -24,7 +25,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     sort = "new";
     videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 100 });
   }
-  const watched = viewer ? await getWatchedIds(supabase, viewer.id, videos) : undefined;
+  const [watched, resume] = viewer
+    ? await Promise.all([getWatchedIds(supabase, viewer.id, videos), forYou ? getContinueWatching(supabase, viewer.id) : []])
+    : [undefined, []];
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,6 +45,28 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.webp" alt="Peak Tube" width={900} height={503} className="w-full max-w-[260px] rounded-xl sm:max-w-sm mix-blend-multiply dark:bg-white dark:mix-blend-normal" />
+        </section>
+      )}
+      {resume.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-bold">Continue watching</h2>
+          <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4">
+            {resume.map(({ video, seconds }) => (
+              <Link key={video.id} href={`/v/${video.id}?t=${Math.max(0, Math.floor(seconds) - 5)}`} className="group w-56 shrink-0">
+                <div className="relative aspect-video overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {video.thumbnail_url && <img src={video.thumbnail_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                  <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium text-white">
+                    {formatDuration(Math.max(0, video.duration_seconds - seconds))} left
+                  </span>
+                  <div className="absolute inset-x-0 bottom-0 h-1 bg-black/40">
+                    <div className="h-full bg-red-600" style={{ width: `${Math.min(100, (seconds / video.duration_seconds) * 100)}%` }} />
+                  </div>
+                </div>
+                <p className="mt-2 line-clamp-2 text-sm font-semibold leading-snug group-hover:underline">{video.title}</p>
+              </Link>
+            ))}
+          </div>
         </section>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">

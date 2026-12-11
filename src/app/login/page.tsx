@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { signIn, signUp, type AuthState } from "./actions";
 
 const input = "rounded-xl border border-zinc-300 bg-transparent px-4 py-2.5 dark:border-zinc-700";
 
 export default function Login() {
+  const next = useSearchParams().get("next") ?? "";
   const [mode, setMode] = useState<"signin" | "signup">("signup");
   const [signInState, signInAction, signingIn] = useActionState<AuthState, FormData>(signIn, {});
   const [signUpState, signUpAction, signingUp] = useActionState<AuthState, FormData>(signUp, {});
@@ -20,6 +22,7 @@ export default function Login() {
         <p className="text-sm text-zinc-500">{isSignUp ? "Pick a username and you’re in." : "Sign in with your username and password."}</p>
       </div>
       <form key={mode} action={isSignUp ? signUpAction : signInAction} className="flex flex-col gap-3">
+        <input type="hidden" name="next" value={next} />
         <div className="flex items-center rounded-xl border border-zinc-300 px-4 dark:border-zinc-700">
           <span className="text-zinc-400">@</span>
           <input

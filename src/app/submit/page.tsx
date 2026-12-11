@@ -5,11 +5,13 @@ import { getStats, getTaxonomy, getViewer } from "@/lib/queries";
 import { SubmitForm } from "./SubmitForm";
 
 export default async function Submit({ searchParams }: { searchParams: Promise<{ url?: string }> }) {
+  const { url } = await searchParams;
   const viewer = await getViewer();
-  if (!viewer) redirect("/login");
-  if (!viewer.onboarded) redirect("/onboarding");
+  const here = encodeURIComponent(url ? `/submit?url=${encodeURIComponent(url)}` : "/submit");
+  if (!viewer) redirect(`/login?next=${here}`);
+  if (!viewer.onboarded) redirect(`/onboarding?next=${here}`);
   const supabase = await createClient();
-  const [stats, { topics, formats }, { url }] = await Promise.all([getStats(supabase, viewer.id), getTaxonomy(), searchParams]);
+  const [stats, { topics, formats }] = await Promise.all([getStats(supabase, viewer.id), getTaxonomy()]);
   const left = Math.max(0, stats.daily_cap - stats.submissions_today);
 
   return (
@@ -18,6 +20,9 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
         <h1 className="text-3xl font-black tracking-tight">Submit a video</h1>
         <p className="text-zinc-500">
           Watched something great? Paste the link. Other people in that topic will watch it and vote.
+        </p>
+        <p className="mt-1 text-sm">
+          <Link href="/share" className="font-medium text-red-600 hover:underline">On iPhone? Share straight from the YouTube app →</Link>
         </p>
       </div>
       <div className="rounded-xl bg-zinc-100 px-4 py-3 text-sm dark:bg-zinc-900">

@@ -26,8 +26,10 @@ export function PreferencesForm({
   formats,
   selectedTopics,
   selectedFormats,
+  next,
 }: {
   from: "onboarding" | "settings";
+  next?: string;
   username: string;
   topics: Taxon[];
   formats: Taxon[];
@@ -38,6 +40,7 @@ export function PreferencesForm({
   return (
     <form action={action} className="flex flex-col gap-8">
       <input type="hidden" name="from" value={from} />
+      {next && <input type="hidden" name="next" value={next} />}
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Username</h2>
         <div className="flex max-w-sm items-center rounded-xl border border-zinc-300 px-3 dark:border-zinc-700">

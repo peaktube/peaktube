@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Player, type WatchState } from "./Player";
 import { muteChannel, muteTopic, toggleWatchLater } from "@/app/actions";
@@ -60,7 +61,11 @@ export function ApprovedVideo({
   initialVote,
   initialWatch,
   initialWatchLater,
+  next,
+  start,
 }: {
+  start?: number;
+  next?: { id: string; title: string };
   videoId: string;
   topic: { slug: string; name: string } | null;
   channelId: string;
@@ -75,6 +80,18 @@ export function ApprovedVideo({
   const [muted, setMuted] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const router = useRouter();
+  // Counts down to the next video once this one ends; null when not counting.
+  const [countdown, setCountdown] = useState<number | null>(null);
+  useEffect(() => {
+    if (countdown == null || !next) return;
+    if (countdown <= 0) {
+      router.push(`/v/${next.id}`);
+      return;
+    }
+    const t = setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => clearTimeout(t);
+  }, [countdown, next, router]);
 
   const castVote = async (v: 1 | -1) => {
     const next = vote === v ? 0 : v;
@@ -86,7 +103,21 @@ export function ApprovedVideo({
 
   return (
     <div className="flex flex-col gap-4">
-      <Player videoId={videoId} track={signedIn} onWatch={setWatch} />
+      <Player videoId={videoId} start={start} track={signedIn} onWatch={setWatch} onEnded={() => next && setCountdown(5)} />
+      {countdown != null && next && (
+        <div className="flex items-center gap-3 rounded-xl bg-zinc-900 p-3 text-sm text-white dark:bg-zinc-800">
+          <div className="min-w-0 flex-1">
+            <p className="text-zinc-400">Up next in {countdown}s</p>
+            <p className="truncate font-semibold">{next.title}</p>
+          </div>
+          <button onClick={() => setCountdown(null)} className="shrink-0 rounded-full px-3 py-1.5 font-medium text-zinc-300 hover:bg-white/10">
+            Cancel
+          </button>
+          <Link href={`/v/${next.id}`} className="shrink-0 rounded-full bg-white px-4 py-1.5 font-semibold text-zinc-900">
+            Play now
+          </Link>
+        </div>
+      )}
       {signedIn ? (
         <>
           <WatchMeter state={watch} />

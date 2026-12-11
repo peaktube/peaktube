@@ -5,8 +5,9 @@ const ID = /^[A-Za-z0-9_-]{11}$/;
 export type ParsedLink = { id: string; isShort: boolean } | null;
 
 // Accepts watch, youtu.be, embed, live, shorts and m. links, or a bare video id.
+// Also finds the link inside shared text like "Great video https://youtu.be/…".
 export function parseYouTubeUrl(input: string): ParsedLink {
-  const raw = input.trim();
+  const raw = (input.match(/https?:\/\/\S+/)?.[0] ?? input).trim();
   if (ID.test(raw)) return { id: raw, isShort: false };
   let url: URL;
   try {

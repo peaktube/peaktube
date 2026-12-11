@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { formatDuration } from "@/lib/format";
 import type { Taxon } from "@/lib/types";
@@ -18,16 +18,40 @@ export function SubmitForm({ topics, formats, initialUrl }: { topics: Taxon[]; f
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  const check = (e: React.FormEvent) => {
-    e.preventDefault();
+  const runCheck = (link: string) => {
     setError(null);
     startTransition(async () => {
-      const res = await previewSubmission(url);
+      const res = await previewSubmission(link);
       if ("error" in res) return setError(res.error);
       setPreview(res.preview);
       setTopic(res.preview.suggestedTopic ?? "");
       setFormat(res.preview.suggestedFormat ?? "");
     });
+  };
+  const check = (e: React.FormEvent) => {
+    e.preventDefault();
+    runCheck(url);
+  };
+
+  // Arrived from the iPhone Shortcut or a shared link: look the video up right away.
+  const autoChecked = useRef(false);
+  useEffect(() => {
+    if (initialUrl && !autoChecked.current) {
+      autoChecked.current = true;
+      runCheck(initialUrl);
+    }
+  }, [initialUrl]);
+
+  const paste = async () => {
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      if (!text) return setError("Your clipboard is empty. Copy a YouTube link first.");
+      setUrl(text);
+      setPreview(null);
+      runCheck(text);
+    } catch {
+      setError("Couldn’t read the clipboard. Long-press the box and choose Paste.");
+    }
   };
 
   const submit = (e: React.FormEvent) => {
@@ -68,6 +92,11 @@ export function SubmitForm({ topics, formats, initialUrl }: { topics: Taxon[]; f
           placeholder="https://www.youtube.com/watch?v=…"
           required
         />
+        {!url && (
+          <button type="button" onClick={paste} className="shrink-0 rounded-full border border-zinc-300 px-4 font-medium dark:border-zinc-700">
+            Paste
+          </button>
+        )}
         <button disabled={pending} className="shrink-0 rounded-full bg-zinc-900 px-5 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900">
           {pending && !preview ? "Checking…" : "Check"}
         </button>
