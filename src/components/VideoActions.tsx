@@ -31,7 +31,7 @@ export function VoteButtons({
   disabled: boolean;
   onVote: (v: 1 | -1) => void;
 }) {
-  const base = "flex items-center gap-2 rounded-full border px-4 py-2 font-medium transition disabled:cursor-not-allowed disabled:opacity-40";
+  const base = "flex items-center gap-1.5 rounded-full border px-3 py-2 text-sm font-medium sm:gap-2 sm:px-4 sm:text-base transition disabled:cursor-not-allowed disabled:opacity-40";
   return (
     <div className="flex gap-2">
       <button
@@ -125,12 +125,12 @@ export function ApprovedVideo({
             <VoteButtons value={vote} disabled={!watch.eligible} onVote={castVote} />
             <button
               onClick={() => startTransition(async () => setLater(await toggleWatchLater(videoId)))}
-              className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              className="rounded-full border border-zinc-300 px-3 py-2 text-sm font-medium sm:px-4 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >
               {later ? "✓ In Watch Later" : "+ Watch Later"}
             </button>
             <details className="relative">
-              <summary className="cursor-pointer list-none rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+              <summary className="cursor-pointer list-none rounded-full border border-zinc-300 px-3 py-2 text-sm sm:px-4 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
                 Less like this
               </summary>
               <div className="fixed inset-x-4 bottom-24 z-40 flex flex-col rounded-xl border border-zinc-200 bg-white p-1 shadow-lg sm:absolute sm:inset-x-auto sm:bottom-auto sm:mt-2 sm:w-56 dark:border-zinc-700 dark:bg-zinc-900">

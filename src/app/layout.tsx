@@ -60,9 +60,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   }
   return (
     <html lang="en">
-      <body className={`${geist.variable} antialiased`}>
+      <body className={`${geist.variable} overflow-x-clip antialiased`}>
         <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
-          <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
+          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6">
             <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-black tracking-tight">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-mark.webp" alt="" width={32} height={32} className="rounded-lg" />
@@ -107,7 +107,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   </form>
                 </div>
                 <div className="shrink-0 lg:hidden">
-                  <MenuButton label={viewer.username ? `@${viewer.username}` : "Menu"}>
+                  <MenuButton
+                    label={
+                      <>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-sm font-bold uppercase text-white sm:hidden">
+                          {viewer.username?.[0] ?? "?"}
+                        </span>
+                        <span className="hidden max-w-36 truncate sm:inline">{viewer.username ? `@${viewer.username}` : "Menu"}</span>
+                      </>
+                    }
+                  >
                     {viewer.username && <Link href={`/u/${viewer.username}`} className={menuItem}>Your profile</Link>}
                     <Link href="/watch-later" className={menuItem}>Watch Later</Link>
                     <Link href="/collections" className={`${menuItem} sm:hidden`}>Collections</Link>

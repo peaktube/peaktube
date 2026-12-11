@@ -60,7 +60,7 @@ export function MenuButton({ children, label }: { children: React.ReactNode; lab
   }, []);
   return (
     <details ref={ref} className="relative">
-      <summary className="flex cursor-pointer list-none items-center rounded-full border border-zinc-300 px-3 py-1.5 text-sm font-medium dark:border-zinc-700 [&::-webkit-details-marker]:hidden">
+      <summary aria-label="Account menu" className="flex cursor-pointer list-none items-center rounded-full text-sm font-medium sm:border sm:border-zinc-300 sm:px-3 sm:py-1.5 dark:sm:border-zinc-700 [&::-webkit-details-marker]:hidden">
         {label}
       </summary>
       <div className="absolute right-0 z-30 mt-2 flex w-52 flex-col rounded-xl border border-zinc-200 bg-white p-1 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900">

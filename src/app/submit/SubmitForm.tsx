@@ -84,20 +84,20 @@ export function SubmitForm({ topics, formats, initialUrl }: { topics: Taxon[]; f
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={check} className="flex gap-2">
+      <form onSubmit={check} className="flex flex-wrap gap-2 sm:flex-nowrap">
         <input
-          className={input}
+          className={`${input} basis-full sm:basis-auto`}
           value={url}
           onChange={(e) => { setUrl(e.target.value); setPreview(null); }}
           placeholder="https://www.youtube.com/watch?v=…"
           required
         />
         {!url && (
-          <button type="button" onClick={paste} className="shrink-0 rounded-full border border-zinc-300 px-4 font-medium dark:border-zinc-700">
+          <button type="button" onClick={paste} className="flex-1 shrink-0 rounded-full border border-zinc-300 px-4 py-2.5 font-medium sm:flex-none sm:py-0 dark:border-zinc-700">
             Paste
           </button>
         )}
-        <button disabled={pending} className="shrink-0 rounded-full bg-zinc-900 px-5 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900">
+        <button disabled={pending} className="flex-1 shrink-0 rounded-full bg-zinc-900 px-5 py-2.5 font-medium text-white disabled:opacity-50 sm:flex-none sm:py-0 dark:bg-white dark:text-zinc-900">
           {pending && !preview ? "Checking…" : "Check"}
         </button>
       </form>
