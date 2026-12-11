@@ -74,6 +74,31 @@ export async function getFeed(
   return (data ?? []) as unknown as VideoRow[];
 }
 
+// The ranked, personal home feed: see the for_you() function in the migrations for how it scores.
+export async function getForYou(supabase: SupabaseClient, opts: { length?: LengthFilter; limit?: number }) {
+  const { data, error } = await supabase
+    .rpc("for_you", { p_length: opts.length ?? null, p_limit: opts.limit ?? 100 })
+    .select(VIDEO_SELECT);
+  if (error) throw error;
+  return (data ?? []) as unknown as VideoRow[];
+}
+
+// Videos the viewer has watched a real chunk of (a minute, or a quarter of a short one).
+export async function getWatchedIds(supabase: SupabaseClient, userId: string, videos: VideoRow[]) {
+  if (!videos.length) return new Set<string>();
+  const { data } = await supabase
+    .from("watch_progress")
+    .select("video_id, watched_seconds, eligible")
+    .eq("user_id", userId)
+    .in("video_id", videos.map((v) => v.id));
+  const duration = new Map(videos.map((v) => [v.id, v.duration_seconds]));
+  return new Set(
+    (data ?? [])
+      .filter((w) => w.eligible || w.watched_seconds >= Math.min(60, (duration.get(w.video_id) ?? 0) * 0.25))
+      .map((w) => w.video_id as string),
+  );
+}
+
 export async function getStats(supabase: SupabaseClient, userId: string) {
   const { data } = await supabase.rpc("user_stats", { uid: userId }).single();
   return data as UserStats;

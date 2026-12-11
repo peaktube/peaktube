@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getFeed, getViewer, parseLength, parseSort } from "@/lib/queries";
+import { getFeed, getForYou, getViewer, getWatchedIds, parseLength, parseSort } from "@/lib/queries";
 import { VideoGrid } from "@/components/VideoCard";
+import { ImpressionTracker } from "@/components/ImpressionTracker";
 import { LENGTH_OPTIONS, Tabs } from "@/components/Tabs";
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -10,15 +11,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const viewer = await getViewer();
   if (viewer && !viewer.onboarded) redirect("/onboarding");
 
+  // Signed-in people land on the ranked For you feed; Hot/New/Top are still a tab away.
+  const forYou = !!viewer && (!params.sort || params.sort === "foryou");
   let sort = parseSort(params.sort, "week");
   const length = parseLength(params.length);
   const supabase = await createClient();
-  let videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 100 });
+  let videos = forYou
+    ? await getForYou(supabase, { length, limit: 100 })
+    : await getFeed(supabase, { sort, length, personal: !!viewer, limit: 100 });
   // Nothing voted on this week yet: show the newest instead of an empty Hot tab.
-  if (!videos.length && !params.sort) {
+  if (!forYou && !videos.length && !params.sort) {
     sort = "new";
     videos = await getFeed(supabase, { sort, length, personal: !!viewer, limit: 100 });
   }
+  const watched = viewer ? await getWatchedIds(supabase, viewer.id, videos) : undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,14 +45,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         </section>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">{viewer ? "Your feed" : sort === "week" ? "Peak this week" : "Fresh picks"}</h2>
+        <h2 className="text-xl font-bold">{forYou ? "For you" : viewer ? "Your feed" : sort === "week" ? "Peak this week" : "Fresh picks"}</h2>
         <div className="flex min-w-0 max-w-full flex-wrap gap-2 sm:gap-3">
           <Tabs
             basePath="/"
             param="sort"
-            current={sort}
+            current={forYou ? undefined : sort}
             params={params}
             options={[
+              ...(viewer ? [{ value: undefined, label: "For you" }] : []),
               { value: "week", label: "Hot" },
               { value: "new", label: "New" },
               { value: "top", label: "Top" },
@@ -55,10 +62,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <Tabs basePath="/" param="length" current={length} params={params} options={LENGTH_OPTIONS} />
         </div>
       </div>
+      {forYou && <ImpressionTracker key={length ?? "any"} />}
       <VideoGrid
         videos={videos}
+        watched={watched}
         empty={
-          sort === "week" ? (
+          !forYou && sort === "week" ? (
             <>No votes this week yet in your topics. Try <Link className="underline" href="/?sort=top">Top</Link> or <Link className="underline" href="/vote">help vote</Link>.</>
           ) : (
             "No videos match yet."
