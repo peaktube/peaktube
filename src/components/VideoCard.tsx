@@ -2,7 +2,17 @@ import Link from "next/link";
 import { formatDuration } from "@/lib/format";
 import type { VideoRow } from "@/lib/queries";
 
-export function VideoCard({ video, rank, watched }: { video: VideoRow; rank?: number; watched?: boolean }) {
+export function VideoCard({
+  video,
+  rank,
+  watched,
+  extra,
+}: {
+  video: VideoRow;
+  rank?: number;
+  watched?: boolean;
+  extra?: React.ReactNode;
+}) {
   return (
     <article data-video-id={video.id} className="group flex flex-col gap-2">
       <Link href={`/v/${video.id}`} className="relative block aspect-video overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
@@ -43,6 +53,7 @@ export function VideoCard({ video, rank, watched }: { video: VideoRow; rank?: nu
           </p>
         )}
         {video.reason && <p className="line-clamp-2 text-sm italic text-zinc-600 dark:text-zinc-400">“{video.reason}”</p>}
+        {extra}
       </div>
     </article>
   );
@@ -53,11 +64,14 @@ export function VideoGrid({
   ranked,
   empty,
   watched,
+  extra,
 }: {
   videos: VideoRow[];
   ranked?: boolean;
   empty?: React.ReactNode;
   watched?: Set<string>;
+  // Something under each card, e.g. owner controls.
+  extra?: (v: VideoRow) => React.ReactNode;
 }) {
   if (!videos.length) {
     return <div className="rounded-xl border border-dashed border-zinc-300 p-10 text-center text-zinc-500 dark:border-zinc-700">{empty ?? "Nothing here yet."}</div>;
@@ -65,7 +79,7 @@ export function VideoGrid({
   return (
     <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {videos.map((v, i) => (
-        <VideoCard key={v.id} video={v} rank={ranked ? i + 1 : undefined} watched={watched?.has(v.id)} />
+        <VideoCard key={v.id} video={v} rank={ranked ? i + 1 : undefined} watched={watched?.has(v.id)} extra={extra?.(v)} />
       ))}
     </div>
   );

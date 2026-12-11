@@ -46,6 +46,7 @@ const NAV = [
   { href: "/topics", label: "Topics" },
   { href: "/vote", label: "Vote" },
   { href: "/submit", label: "Submit" },
+  { href: "/collections", label: "Collections" },
   { href: "/leaderboard", label: "Leaderboard" },
 ];
 
@@ -109,6 +110,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <MenuButton label={viewer.username ? `@${viewer.username}` : "Menu"}>
                     {viewer.username && <Link href={`/u/${viewer.username}`} className={menuItem}>Your profile</Link>}
                     <Link href="/watch-later" className={menuItem}>Watch Later</Link>
+                    <Link href="/collections" className={`${menuItem} sm:hidden`}>Collections</Link>
+                    <Link href="/share" className={`${menuItem} sm:hidden`}>Share from YouTube app</Link>
                     <Link href="/leaderboard" className={`${menuItem} sm:hidden`}>Leaderboard</Link>
                     <Link href="/settings" className={menuItem}>Settings</Link>
                     {viewer.isAdmin && <Link href="/admin" className={`${menuItem} text-red-600`}>Admin</Link>}

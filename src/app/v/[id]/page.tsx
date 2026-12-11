@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getFeed, getForYou, getTaxonomy, getViewer, VIDEO_SELECT, type VideoRow } from "@/lib/queries";
 import { formatDuration } from "@/lib/format";
 import { ShareButton } from "@/components/ShareButton";
+import { SaveToCollection, type MyCollection } from "@/components/SaveToCollection";
 import { pct, requiredWatchSeconds, timeAgo } from "@/lib/format";
 import type { Review } from "@/lib/types";
 import { ApprovedVideo } from "@/components/VideoActions";
@@ -60,7 +61,10 @@ export default async function VideoPage({
   const topic = topics.find((t) => t.slug === video.topic_slug) ?? null;
   const format = formats.find((f) => f.slug === video.format_slug) ?? null;
 
-  const [upNext, { data: review }, myVote, watch, later, minVotes] = await Promise.all([
+  const [myCollections, upNext, { data: review }, myVote, watch, later, minVotes] = await Promise.all([
+    viewer && video.status === "approved"
+      ? supabase.from("collections").select("id, title, items:collection_items(video_id)").eq("user_id", viewer.id).order("updated_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
     video.status === "approved" ? getUpNext(video, !!viewer) : Promise.resolve([] as VideoRow[]),
     supabase.from("reviews").select("*").eq("video_id", id).eq("status", "pending").maybeSingle(),
     viewer ? supabase.rpc("my_vote", { p_video_id: id }) : Promise.resolve({ data: 0 }),
@@ -73,6 +77,11 @@ export default async function VideoPage({
     supabase.from("app_config").select("value").eq("key", "decision_min_votes").single(),
   ]);
   const pending = review as Review | null;
+  const collections: MyCollection[] = ((myCollections.data ?? []) as { id: number; title: string; items: { video_id: string }[] }[]).map((c) => ({
+    id: c.id,
+    title: c.title,
+    has: c.items.some((i) => i.video_id === video.id),
+  }));
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_300px]">
@@ -138,6 +147,7 @@ export default async function VideoPage({
         )}
         <div className="flex items-center gap-4">
           <ShareButton path={`/v/${video.id}`} title={video.title} />
+          {viewer && video.status === "approved" && <SaveToCollection videoId={video.id} initial={collections} />}
           <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer" className="text-sm text-zinc-500 hover:underline">
             Open on YouTube ↗
           </a>

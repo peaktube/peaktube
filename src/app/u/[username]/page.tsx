@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getStats, getTaxonomy, getViewer, VIDEO_SELECT, type VideoRow } from "@/lib/queries";
 import { pct, timeAgo } from "@/lib/format";
 import { VideoGrid } from "@/components/VideoCard";
+import { COLLECTION_SELECT, CollectionCard, type CollectionSummary } from "@/components/CollectionCard";
 
 type Badge = { badge: "trended_week" | "monthly_1" | "scout"; scope: string; awarded_at: string };
 
@@ -21,7 +22,8 @@ export default async function Profile({ params }: { params: Promise<{ username: 
 
   const viewer = await getViewer();
   const isMe = viewer?.id === profile.id;
-  const [stats, { topics }, badges, approved, mine] = await Promise.all([
+  const [lists, stats, { topics }, badges, approved, mine] = await Promise.all([
+    supabase.from("collections").select(COLLECTION_SELECT).eq("user_id", profile.id).order("updated_at", { ascending: false }),
     getStats(supabase, profile.id),
     getTaxonomy(),
     supabase.from("user_badges").select("badge, scope, awarded_at").eq("user_id", profile.id).order("awarded_at", { ascending: false }),
@@ -91,6 +93,14 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         <h2 className="text-xl font-bold">Got in ({stats.approved})</h2>
         <VideoGrid videos={(approved.data ?? []) as unknown as VideoRow[]} empty="No approved submissions yet." />
       </section>
+      {(lists.data ?? []).length > 0 && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-xl font-bold">Collections</h2>
+          <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {((lists.data ?? []) as unknown as CollectionSummary[]).map((c) => <CollectionCard key={c.id} c={c} />)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
