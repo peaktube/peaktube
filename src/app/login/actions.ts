@@ -6,10 +6,23 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export type AuthState = { error?: string; saved?: boolean };
 
-// No email confirmation for now: the account is created already confirmed, then signed in.
+// Accounts are username + password. Supabase Auth needs an email, so new accounts get a
+// private placeholder one that nobody ever sees; older accounts keep their real email.
+// Sign-in looks the account up by username, so renaming a username never breaks it.
+function placeholderEmail() {
+  return `${crypto.randomUUID()}@users.peaktube.invalid`;
+}
+
+async function emailForUsername(username: string) {
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
+  if (!profile) return null;
+  const { data } = await admin.auth.admin.getUserById(profile.id);
+  return data.user?.email ?? null;
+}
+
 export async function signUp(_prev: AuthState, form: FormData): Promise<AuthState> {
-  const username = String(form.get("username") ?? "").trim().toLowerCase();
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const username = String(form.get("username") ?? "").trim().replace(/^@/, "").toLowerCase();
   const password = String(form.get("password") ?? "");
   if (!/^[a-z0-9_]{3,20}$/.test(username)) return { error: "Usernames are 3–20 letters, numbers or underscores." };
   if (password.length < 8) return { error: "Use at least 8 characters for your password." };
@@ -18,10 +31,9 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   const { data: taken } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
   if (taken) return { error: "That username is taken." };
 
+  const email = placeholderEmail();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-  if (error) {
-    return { error: /already|registered|exists/i.test(error.message) ? "That email already has an account. Sign in instead." : error.message };
-  }
+  if (error) return { error: error.message };
   const { error: nameError } = await admin.from("profiles").update({ username }).eq("id", data.user.id);
   if (nameError) {
     await admin.auth.admin.deleteUser(data.user.id);
@@ -35,11 +47,14 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
 }
 
 export async function signIn(_prev: AuthState, form: FormData): Promise<AuthState> {
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const username = String(form.get("username") ?? "").trim().replace(/^@/, "").toLowerCase();
   const password = String(form.get("password") ?? "");
+  const wrong = { error: "Wrong username or password." };
+  const email = /^[a-z0-9_]{3,20}$/.test(username) ? await emailForUsername(username) : null;
+  if (!email) return wrong;
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "Wrong email or password." };
+  if (error) return wrong;
   redirect("/");
 }
 

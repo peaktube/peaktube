@@ -17,26 +17,23 @@ export default function Login() {
     <div className="mx-auto flex max-w-sm flex-col gap-6 py-6 sm:py-10">
       <div>
         <h1 className="text-2xl font-bold">{isSignUp ? "Join Peak Tube" : "Welcome back"}</h1>
-        <p className="text-sm text-zinc-500">{isSignUp ? "Pick a username and you’re in." : "Sign in with your email and password."}</p>
+        <p className="text-sm text-zinc-500">{isSignUp ? "Pick a username and you’re in." : "Sign in with your username and password."}</p>
       </div>
       <form key={mode} action={isSignUp ? signUpAction : signInAction} className="flex flex-col gap-3">
-        {isSignUp && (
-          <div className="flex items-center rounded-xl border border-zinc-300 px-4 dark:border-zinc-700">
-            <span className="text-zinc-400">@</span>
-            <input
-              name="username"
-              required
-              autoCapitalize="none"
-              autoCorrect="off"
-              autoComplete="username"
-              pattern="[A-Za-z0-9_]{3,20}"
-              title="3–20 letters, numbers or underscores"
-              placeholder="username"
-              className="flex-1 bg-transparent px-1 py-2.5 outline-none"
-            />
-          </div>
-        )}
-        <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={input} />
+        <div className="flex items-center rounded-xl border border-zinc-300 px-4 dark:border-zinc-700">
+          <span className="text-zinc-400">@</span>
+          <input
+            name="username"
+            required
+            autoCapitalize="none"
+            autoCorrect="off"
+            autoComplete="username"
+            pattern="@?[A-Za-z0-9_]{3,20}"
+            title="3–20 letters, numbers or underscores"
+            placeholder="username"
+            className="flex-1 bg-transparent px-1 py-2.5 outline-none"
+          />
+        </div>
         <input
           name="password"
           type="password"
