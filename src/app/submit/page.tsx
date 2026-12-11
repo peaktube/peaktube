@@ -4,10 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { getStats, getTaxonomy, getViewer } from "@/lib/queries";
 import { SubmitForm } from "./SubmitForm";
 
-export default async function Submit({ searchParams }: { searchParams: Promise<{ url?: string }> }) {
-  const { url } = await searchParams;
+export default async function Submit({ searchParams }: { searchParams: Promise<{ url?: string; from?: string }> }) {
+  const { url, from } = await searchParams;
+  const fromShortcut = from === "shortcut";
+  // Lets us see in the Vercel logs whether the iPhone shortcut is sending links.
+  if (fromShortcut) console.log(`[shortcut] submit opened, link ${url ? `received: ${url.slice(0, 120)}` : "MISSING"}`);
   const viewer = await getViewer();
-  const here = encodeURIComponent(url ? `/submit?url=${encodeURIComponent(url)}` : "/submit");
+  const here = encodeURIComponent(url ? `/submit?${fromShortcut ? "from=shortcut&" : ""}url=${encodeURIComponent(url)}` : "/submit");
   if (!viewer) redirect(`/login?next=${here}`);
   if (!viewer.onboarded) redirect(`/onboarding?next=${here}`);
   const supabase = await createClient();
@@ -25,6 +28,11 @@ export default async function Submit({ searchParams }: { searchParams: Promise<{
           <Link href="/share" className="font-medium text-red-600 hover:underline">On iPhone? Share straight from the YouTube app →</Link>
         </p>
       </div>
+      {fromShortcut && !url && (
+        <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          The shortcut opened, but no video link came with it. Try sharing again from the video’s Share button, or paste the link below.
+        </div>
+      )}
       <div className="rounded-xl bg-zinc-100 px-4 py-3 text-sm dark:bg-zinc-900">
         <strong>{left}</strong> of {stats.daily_cap} submissions left today.{" "}
         {stats.is_trusted ? (
