@@ -4,8 +4,7 @@
 
 **Try it: [peaktube.pages.dev](https://peaktube.pages.dev)** (no account needed to browse and watch)
 
-<!-- TODO: replace with a 10-15s demo GIF (scroll the feed, vote on a video, play one) -->
-![Peak Tube](public/og.jpg)
+![Browsing Peak Tube: the front page, trending, and a video playing in YouTube's player](docs/demo.gif)
 
 ## Why
 
