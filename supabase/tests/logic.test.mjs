@@ -14,6 +14,7 @@ await db.exec(`
   create schema auth;
   create table auth.users (id uuid primary key);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+  create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('test.jwt', true), ''), '{}')::jsonb $$;
 `);
 for (const f of fs.readdirSync(dir).sort()) {
   if (f.includes('cron')) continue;
@@ -85,7 +86,7 @@ await q(`insert into muted_channels values ($1, 'ch1')`, [uid(1)]);
 ok(!(await q(`select id from feed('week', true)`)).rows.length, 'muted channel hidden');
 ok((await q(`select id from feed('week', false)`)).rows.length === 1, 'overall feed ignores mutes');
 await as(uid(31));
-ok(!(await q(`select id from feed('new', true)`)).rows.length, 'watched videos hidden (user31 watched vidA)');
+ok((await q(`select id from feed('new', true)`)).rows.length === 1, 'watched videos stay in the personal feed, ranked last (user31 watched vidA)');
 
 // ongoing vote + re-vote trigger
 await as(null);

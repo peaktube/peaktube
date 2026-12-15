@@ -13,6 +13,12 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "dist/**",
+      ".vinext/**",
+      ".cloudflare/**",
+      ".wrangler/**",
+      ".vercel/**",
+      "brag-output*/**",
     ],
   },
 ];

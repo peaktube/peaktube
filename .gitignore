@@ -46,3 +46,6 @@ next-env.d.ts
 
 # /brag launch video output
 /brag-output*/
+
+# wrangler local state
+.wrangler/
