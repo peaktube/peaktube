@@ -126,7 +126,11 @@ export default async function VideoPage({
               {format && <span className="rounded-full bg-zinc-100 px-3 py-1 dark:bg-zinc-800">{format.name}</span>}
             </div>
             <p className="mt-4 text-xs text-zinc-500">
-              Rating {pct(video.score_all)} confidence{video.approved_at && ` · approved ${timeAgo(video.approved_at)}`}
+              {/* A score of 0 means no ongoing votes yet (e.g. hand-seeded videos), not a bad rating. */}
+              {[
+                Number(video.score_all) > 0 && `Rating ${pct(video.score_all)} confidence`,
+                video.approved_at && `Approved ${timeAgo(video.approved_at)}`,
+              ].filter(Boolean).join(" · ")}
             </p>
           </div>
         )}
